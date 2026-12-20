@@ -1,5 +1,5 @@
 // Navigation et actions.
-const TYPE_ROUTE = { plant: 'jardin', recipe: 'cuisine', project: 'bricolage', movie: 'films', trip: 'voyages' };
+const TYPE_ROUTE = { plant: 'jardin', recipe: 'cuisine', project: 'bricolage', movie: 'films', trip: 'voyages', record: 'bond', treasure: 'bond' };
 let lastHash = null;
 let visited = 0;
 
@@ -17,7 +17,7 @@ function render() {
   if (openDetails && $('details', main)) $('details', main).open = true;
   document.body.dataset.page = key;
   $('#nav').innerHTML = `<a class="brand" href="#accueil">${icon('accueil')}<span>Notre Petite Maison</span></a>` +
-    [{ key: 'accueil', label: 'Accueil' }, ...SECTIONS, { key: 'reglages', label: 'Réglages' }].map(s =>
+    [{ key: 'accueil', label: 'Accueil' }, ...CORNERS, ...SECTIONS, { key: 'reglages', label: 'Réglages' }].map(s =>
       `<a href="#${s.key}" class="${s.key}" ${s.key === key ? 'aria-current="page"' : ''}>${icon(s.key)}<span>${s.label}</span></a>`).join('');
   if (changed) { window.scrollTo(0, 0); lastHash = location.hash; }
 }
@@ -139,6 +139,10 @@ const ACTIONS = {
     const before = p.watered || '';
     await Store.save({ id: p.id, watered: isoDay() });
     toast(`${p.title} : arrosage noté`, () => Store.save({ id: p.id, watered: before }));
+  },
+  async activity(d) {
+    const saved = await Store.save({ type: 'activity', title: d.kind, date: isoDay() });
+    toast(`${d.kind} : bravo, c'est noté !`, () => Store.remove([saved.id]));
   },
   async favorite(d) {
     const it = Store.get(d.id);

@@ -8,6 +8,14 @@ const SECTIONS = [
   { key: 'voyages', label: 'Voyages', sub: 'Destinations et souvenirs' }
 ];
 
+const CORNERS = [
+  { key: 'mondor', label: 'Le coin de Mondor', sub: 'Sport, danse et piano' },
+  { key: 'bond', label: 'Le coin de Bond', sub: 'Bon son, belles mécaniques, MMA' }
+];
+const ACTIVITIES = ['Piano', 'Danse', 'Pilates', 'Tapis roulant', 'Autre sport'];
+const BASS = { peu: 'Pas assez de basses', juste: 'Basses bien dosées', trop: 'Trop de basses' };
+const OWN = { envie: 'Une envie', amoi: 'Dans ma collection' };
+
 const GARDEN_TIPS = [
   'Protégez les plantes fragiles du gel et taillez les arbres fruitiers par temps doux.',
   'Préparez vos semis au chaud et commandez vos graines.',
@@ -31,7 +39,11 @@ const WARM_WORDS = [
   'Ce qu\'on plante aujourd\'hui fera le sourire de demain.',
   'À deux, les grands projets paraissent plus petits.',
   'Et si on rêvait un peu à la prochaine escapade ?',
-  'La plus belle pièce de la maison, c\'est celle où vous êtes ensemble.'
+  'La plus belle pièce de la maison, c\'est celle où vous êtes ensemble.',
+  'Quelques notes de piano, et la maison s\'illumine.',
+  'Un bon vinyle, le volume bien réglé : voilà un beau moment.',
+  'Merci pour tous ces bons petits plats préparés avec le cœur.',
+  'Un pas de danse dans la cuisine, ça compte aussi.'
 ];
 
 const byDate = (a, b) => b.createdAt - a.createdAt;
@@ -95,13 +107,42 @@ const FORMS = {
   ] }
 };
 
+Object.assign(FORMS, {
+  piece: { new: 'Nouveau morceau', edit: 'Modifier le morceau', fields: [
+    { name: 'title', label: 'Titre du morceau', required: true },
+    { name: 'status', label: 'Où en êtes-vous ?', type: 'choice', value: 'envie', options: [['envie', 'À apprendre'], ['encours', 'Je travaille dessus'], ['acquis', 'Je le joue !']] },
+    { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Compositeur, passage difficile…' }
+  ] },
+  record: { new: 'Nouveau disque écouté', edit: 'Modifier l\'écoute', fields: [
+    { name: 'title', label: 'Album ou morceau', required: true },
+    { name: 'artist', label: 'Artiste' },
+    { name: 'bass', label: 'Les basses ?', type: 'choice', value: 'juste', options: [['peu', 'Pas assez'], ['juste', 'Bien dosées'], ['trop', 'Trop']] },
+    { name: 'rating', label: 'Qualité du son', type: 'choice', value: '0', options: [['0', 'Pas noté'], ['1', '★'], ['2', '★★'], ['3', '★★★'], ['4', '★★★★'], ['5', '★★★★★']] },
+    { name: 'system', label: 'Écouté sur', placeholder: 'Platine, ampli, enceintes, casque…' },
+    { name: 'notes', label: 'Impressions et réglages', type: 'textarea', placeholder: 'Graves, médiums, aigus, position des boutons…' },
+    { name: 'photos', label: 'Photo de la pochette', type: 'photos' }
+  ] },
+  treasure: { new: 'Ajouter à ma collection', edit: 'Modifier la fiche', fields: [
+    { name: 'title', label: 'Modèle', required: true, placeholder: 'La moto, la voiture, la montre…' },
+    { name: 'cat', label: 'C\'est…', type: 'choice', value: 'Moto', options: ['Moto', 'Voiture', 'Montre', 'Hi-Fi'].map(c => [c, c]) },
+    { name: 'status', label: 'Elle est…', type: 'choice', value: 'envie', options: Object.entries(OWN) },
+    { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Année, caractéristiques, prix repéré…' },
+    { name: 'photos', label: 'Photos', type: 'photos', max: 4 }
+  ] },
+  fight: { new: 'Noter un combat', edit: 'Modifier le combat', fields: [
+    { name: 'title', label: 'Adversaire ou soirée', required: true },
+    { name: 'date', label: 'Date du combat', type: 'date', required: true },
+    { name: 'notes', label: 'Chaîne, heure, résultat, moments forts…', type: 'textarea' }
+  ] }
+});
+
 /* ---------- Petits morceaux communs ---------- */
 const btn = (action, label, ic, cls = 'primary', data = '') =>
   `<button type="button" class="btn ${cls}" data-action="${action}" ${data}>${ic ? icon(ic) : ''} ${label}</button>`;
 const addBtn = (type, label) => btn('new', label, 'plus', 'primary big', `data-type="${type}"`);
 const empty = (ic, text) => `<div class="empty">${icon(ic)}<p>${text}</p></div>`;
 const pageHead = (key, extra = '') => {
-  const s = SECTIONS.find(x => x.key === key);
+  const s = [...CORNERS, ...SECTIONS].find(x => x.key === key);
   return `<header class="page-head ${key}"><span class="badge">${icon(key)}</span><div><h1>${s.label}</h1><p>${s.sub}</p></div>${extra}</header>`;
 };
 const tabs = (route, current, list) => `<div class="tabs">${list.map(([k, label]) =>
@@ -158,7 +199,15 @@ PAGES.accueil = () => {
     today.push([`voyages/voir/${trip.id}`, 'voyages', d === 0 ? `C'est le grand départ : ${esc(trip.title)} !` : `${esc(trip.title)} dans ${d} jour${d > 1 ? 's' : ''}`]);
   }
 
-  const count = Store.all('recipe').length + Store.all('task').length + Store.all('plant').length + Store.all('project').length + Store.all('movie').length + Store.all('trip').length;
+  const fight = nextFight();
+  if (fight) {
+    const d = daysBetween(isoDay(), fight.date);
+    today.push(['bond/dakota', 'bond', d === 0 ? `Dakota combat aujourd'hui : ${esc(fight.title)}` : `Combat de Dakota dans ${d} jour${d > 1 ? 's' : ''}`]);
+  }
+  const moves = weekActivities().length;
+  if (moves) today.push(['mondor', 'mondor', `Mondor : ${moves} activité${moves > 1 ? 's' : ''} cette semaine, bravo !`]);
+
+  const count = ['recipe', 'task', 'plant', 'project', 'movie', 'trip', 'activity', 'piece', 'record', 'treasure', 'fight'].reduce((n, t) => n + Store.all(t).length, 0);
   const last = +localStorage.getItem('lastBackup') || 0;
   const backup = count >= 5 && Date.now() - last > 30 * 86400000
     ? `<a class="reminder" href="#reglages">${icon('coeur')}<span>Pensez à faire une copie de sécurité de vos souvenirs.</span></a>` : '';
@@ -169,6 +218,8 @@ PAGES.accueil = () => {
       <h1>${hello}, ${esc(s.prenoms)}</h1>
       <p class="word">${word}</p>
     </section>
+    <section class="corners" aria-label="Vos coins à vous">${CORNERS.map(x =>
+      `<a class="tile ${x.key}" href="#${x.key}"><span class="badge">${icon(x.key)}</span><strong>${x.label}</strong><small>${x.sub}</small></a>`).join('')}</section>
     <section class="tiles" aria-label="Rubriques">${SECTIONS.map(x =>
       `<a class="tile ${x.key}" href="#${x.key}"><span class="badge">${icon(x.key)}</span><strong>${x.label}</strong><small>${x.sub}</small></a>`).join('')}</section>
     <section class="today"><h2>Aujourd'hui</h2>
@@ -268,6 +319,64 @@ PAGES.voyages = (tab = 'tous') => {
       : empty('voyages', 'Où aimeriez-vous aller ? Notez-le ici.'));
 };
 
+/* ---------- Les coins de Mondor et Bond ---------- */
+function weekActivities() {
+  const d = new Date();
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7); // lundi
+  const monday = isoDay(d);
+  return Store.all('activity').filter(a => a.date >= monday && a.date <= isoDay());
+}
+const nextFight = () => Store.all('fight').filter(f => f.date >= isoDay()).sort((a, b) => a.date.localeCompare(b.date))[0];
+const itemRow = (it, meta) => `<li class="row"><div class="grow"><strong>${esc(it.title)}</strong>${meta ? `<small>${meta}</small>` : ''}</div>${rowTools(it.id)}</li>`;
+
+PAGES.mondor = (tab = 'bouger') => {
+  if (tab !== 'piano') tab = 'bouger';
+  let body;
+  if (tab === 'bouger') {
+    const week = weekActivities();
+    const history = Store.all('activity').sort((a, b) => b.date.localeCompare(a.date) || byDate(a, b)).slice(0, 10);
+    body = `<h2>Qu'avez-vous fait aujourd'hui ?</h2><div class="moves">${ACTIVITIES.map(k => {
+      const n = week.filter(a => a.title === k).length;
+      return `<button type="button" class="move" data-action="activity" data-kind="${k}"><strong>${k}</strong><small>${n} fois cette semaine</small></button>`;
+    }).join('')}</div>` + (history.length ? `<h2>Dernières séances</h2><ul class="list">${history.map(a => `<li class="row">
+      <div class="grow"><strong>${esc(a.title)}</strong><small>${niceDate(a.date)}</small></div>
+      <button type="button" class="round" data-action="delete" data-id="${a.id}" aria-label="Supprimer">${icon('supprimer')}</button></li>`).join('')}</ul>` : '');
+  } else {
+    const list = Store.all('piece').sort(byTitle);
+    const label = { envie: 'À apprendre', encours: 'En travail', acquis: 'Je le joue !' };
+    body = addBtn('piece', 'Ajouter un morceau') + (list.length
+      ? `<ul class="list">${list.map(p => itemRow(p, [label[p.status], esc(p.notes)].filter(Boolean).join(' · '))).join('')}</ul>`
+      : empty('mondor', 'Notez les morceaux que vous aimez jouer ou que vous voulez apprendre.'));
+  }
+  return pageHead('mondor') + tabs('mondor', tab, [['bouger', 'Sport et danse'], ['piano', 'Mon piano']]) + body +
+    `<div class="actions"><a class="btn soft big" href="#cuisine">${icon('cuisine')} Mes recettes</a><a class="btn soft big" href="#jardin">${icon('jardin')} Mon jardin</a></div>`;
+};
+
+PAGES.bond = (tab = 'ecoute') => {
+  if (!['ecoute', 'collection', 'dakota'].includes(tab)) tab = 'ecoute';
+  let body;
+  if (tab === 'ecoute') {
+    const list = Store.all('record').sort(byDate);
+    body = addBtn('record', 'Noter une écoute') + (list.length
+      ? `<div class="grid">${list.map(r => card('bond', r, 'bond', [esc(r.artist), BASS[r.bass], stars(r.rating)].filter(Boolean).join(' · '))).join('')}</div>`
+      : empty('bond', 'Gardez la trace de vos vinyles, du son et de vos meilleurs réglages.'));
+  } else if (tab === 'collection') {
+    const list = Store.all('treasure').sort(byDate);
+    body = addBtn('treasure', 'Ajouter un modèle') + (list.length
+      ? `<div class="grid">${list.map(t => card('bond', t, 'bond', [esc(t.cat), OWN[t.status]].filter(Boolean).join(' · '))).join('')}</div>`
+      : empty('bond', 'Motos, belles voitures, montres, matériel Hi-Fi : gardez ici celles qui vous font rêver.'));
+  } else {
+    const all = Store.all('fight');
+    const next = all.filter(f => f.date >= isoDay()).sort((a, b) => a.date.localeCompare(b.date));
+    const past = all.filter(f => f.date < isoDay()).sort((a, b) => b.date.localeCompare(a.date));
+    const rows = list => `<ul class="list">${list.map(f => itemRow(f, [niceDate(f.date), esc(f.notes)].filter(Boolean).join(' · '))).join('')}</ul>`;
+    body = `<div class="actions">${addBtn('fight', 'Noter un combat')}<a class="btn soft big" href="https://www.youtube.com/results?search_query=Dakota+Ditcheva" target="_blank" rel="noopener noreferrer">${icon('films')} Ses vidéos sur YouTube</a></div>` +
+      (next.length ? `<h2>À ne pas manquer</h2>${rows(next)}` : empty('bond', 'Quand le prochain combat de Dakota Ditcheva est annoncé, notez sa date : le compte à rebours s\'affichera à l\'accueil.')) +
+      (past.length ? `<h2>Combats passés</h2>${rows(past)}` : '');
+  }
+  return pageHead('bond') + tabs('bond', tab, [['ecoute', 'Mon son'], ['collection', 'Mécaniques et montres'], ['dakota', 'Dakota']]) + body;
+};
+
 /* ---------- Fiches détaillées ---------- */
 const paragraph = (title, text) => text ? `<h2>${title}</h2><p class="pre">${esc(text)}</p>` : '';
 const favButton = it => btn('favorite', it.favorite ? 'Dans les favoris' : 'Ajouter aux favoris', 'coeur', it.favorite ? 'soft on' : 'soft', `data-id="${it.id}" aria-pressed="${!!it.favorite}"`);
@@ -292,6 +401,9 @@ const DETAILS = {
   films: { type: 'movie', body: m => `<p class="meta">${[esc(m.kind), MOVIE[m.status], esc(m.where), stars(m.rating)].filter(Boolean).join(' · ')}</p>
     <div class="actions">${favButton(m)}${m.status !== 'vu' ? btn('seen', 'Nous l\'avons vu', 'coche', 'soft', `data-id="${m.id}"`) : ''}</div>
     ${paragraph('Notes', m.notes)}` },
+  bond: { type: 'record', body: r => `<p class="meta">${[esc(r.artist), BASS[r.bass], stars(r.rating)].filter(Boolean).join(' · ')}</p>
+    ${paragraph('Écouté sur', r.system)}${paragraph('Impressions et réglages', r.notes)}`,
+    other: { treasure: t => `<p class="meta">${[esc(t.cat), OWN[t.status]].filter(Boolean).join(' · ')}</p>${paragraph('Notes', t.notes)}` } },
   voyages: { type: 'trip', body: t => `<p class="meta">${[TRIP[t.status], niceDate(t.date)].filter(Boolean).join(' · ')}</p>
     ${paragraph('Notes et souvenirs', t.notes)}` }
 };
@@ -299,13 +411,15 @@ const DETAILS = {
 function detailPage(route, id) {
   const def = DETAILS[route];
   const it = def && Store.get(id);
-  if (!it || it.type !== def.type) return null;
+  if (!it) return null;
+  const body = it.type === def.type ? def.body : def.other?.[it.type];
+  if (!body) return null;
   const photos = (it.photos || []).filter(isPhoto);
   return `<button type="button" class="btn soft back" data-action="back" data-to="${route}">${icon('retour')} Retour</button>
     <article class="detail ${route}">
       ${photos.length ? `<div class="gallery">${photos.map((src, i) => `<button type="button" data-action="zoom" data-id="${it.id}" data-i="${i}" aria-label="Agrandir la photo ${i + 1}"><img src="${src}" alt=""></button>`).join('')}</div>` : ''}
       <h1>${esc(it.title)}</h1>
-      ${def.body(it)}
+      ${body(it)}
       <footer>${btn('edit', 'Modifier', 'modifier', 'soft', `data-id="${it.id}"`)}${btn('delete', 'Supprimer', 'supprimer', 'danger', `data-id="${it.id}"`)}</footer>
     </article>`;
 }

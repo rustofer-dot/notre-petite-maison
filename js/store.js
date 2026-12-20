@@ -1,7 +1,7 @@
 // Sauvegarde sur l'appareil (IndexedDB). Tout est chargé en mémoire au démarrage.
 // Une suppression laisse une trace {deleted:true} pour que l'import d'une copie ne la fasse pas réapparaître.
 const Store = (() => {
-  const TYPES = ['task', 'course', 'note', 'plant', 'recipe', 'project', 'movie', 'trip', 'settings'];
+  const TYPES = ['task', 'course', 'note', 'plant', 'recipe', 'project', 'movie', 'trip', 'activity', 'piece', 'record', 'treasure', 'fight', 'settings'];
   const items = new Map();
   let db = null;
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('petite-maison') : null;

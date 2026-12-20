@@ -39,6 +39,16 @@ button { cursor: pointer; }
 .bricolage { --tone: #7a5c48; --tone-soft: #ebded2; }
 .films { --tone: #86536a; --tone-soft: #f0dde5; }
 .voyages { --tone: #3f6f7a; --tone-soft: #d9e9ea; }
+.mondor { --tone: #a44d68; --tone-soft: #f6dde3; }
+.bond { --tone: #3d4f6b; --tone-soft: #dde3ee; }
+.corners { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1.2rem; }
+.corners .tile { background: var(--tone-soft); }
+.corners .badge { background: var(--paper); }
+.corners + .tiles { margin-top: 1rem; }
+.moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .7rem; margin-bottom: 1rem; }
+.move { display: flex; flex-direction: column; justify-content: center; min-height: 84px; padding: .7rem; border: 2px solid var(--tone, var(--line)); border-radius: 18px; background: var(--paper); }
+.moves .move { --tone: #a44d68; }
+.move small { color: var(--muted); }
 .badge { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--tone-soft, var(--beige)); color: var(--tone, var(--ink)); flex: none; }
 .badge .ico { width: 1.8rem; height: 1.8rem; }
 
@@ -188,6 +198,8 @@ small { font-size: .88rem; }
   [data-page="accueil"] #nav { display: none; }
   [data-page="accueil"] #main { padding-bottom: 2rem; }
   [data-page="accueil"] #toast { bottom: 1rem; }
+  #nav a.mondor, #nav a.bond { display: none; }
+  .corners { gap: .7rem; }
   .tiles { grid-template-columns: repeat(2, 1fr); gap: .7rem; }
   .tile { padding: .9rem .5rem; }
   .tile small { display: none; }

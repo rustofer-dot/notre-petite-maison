@@ -23,6 +23,8 @@ const PATHS = {
   de: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01"/>',
   panier: '<path d="M3 9h18l-2 11H5Z"/><path d="m8 9 3-6M16 9l-3-6"/>',
   photo: '<path d="M4 8h4l2-3h4l2 3h4v12H4Z"/><circle cx="12" cy="13" r="3.5"/>',
+  mondor: '<circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 18V6l10-2v12M10 10l10-2"/>',
+  bond: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 7a5 5 0 0 0-5 5"/>',
   fermer: '<path d="M6 6l12 12M18 6 6 18"/>'
 };
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name] || ''}</svg>`;
